@@ -60,3 +60,6 @@ Temp/bin/Debug/UnityEngine.Networking.dll
 Temp/bin/Debug/UnityEngine.PlaymodeTestsRunner.dll
 Temp/bin/Debug/UnityEngine.UI.dll
 Temp/bin/Debug/UnityEngine.VR.dll
+Logs/AssetImportWorker2.log
+Logs/
+Temp/

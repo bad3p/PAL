@@ -332,7 +332,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 43.2
+    y: 0
     width: 2752
     height: 36
   m_SerializedDataModeController:
@@ -669,7 +669,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 79.200005
+    y: 24
     width: 697.4
     height: 674
   m_SerializedDataModeController:
@@ -803,8 +803,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Scene\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 698.4
-    y: 79.200005
+    x: 699.4
+    y: 24
     width: 1205.2
     height: 674
   m_SerializedDataModeController:
@@ -1455,11 +1455,11 @@ MonoBehaviour:
   m_Rotation:
     m_Target: {x: -0.29239085, y: -0.6263594, z: 0.27390796, w: -0.6687393}
     speed: 2
-    m_Value: {x: -0.29125202, y: -0.62747246, z: 0.2734981, w: -0.6683184}
+    m_Value: {x: 0.29239085, y: 0.62635946, z: -0.273908, w: 0.6687393}
   m_Size:
     m_Target: 50.12838
     speed: 2
-    m_Value: 49.595345
+    m_Value: 50.12838
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -2691,7 +2691,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 779.2
+    y: 724
     width: 1904.6
     height: 278.80005
   m_SerializedDataModeController:
@@ -2742,9 +2742,7 @@ MonoBehaviour:
       m_Data: 35188
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 35062
-    - m_Data: 35182
-    - m_Data: 1000000000
+    - m_Data: 35130
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -2777,7 +2775,7 @@ MonoBehaviour:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 35062
+    - m_Data: 35130
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -2916,8 +2914,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Inspector\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 1905.6
-    y: 79.200005
+    x: 1906.6
+    y: 24
     width: 845.4
     height: 978.80005
   m_SerializedDataModeController:

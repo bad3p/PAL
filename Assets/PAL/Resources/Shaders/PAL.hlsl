@@ -21,17 +21,19 @@
 // SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //
 
-#ifndef __PAL_CGINC_INCLUDED__
-#define __PAL_CGINC_INCLUDED__
+#ifndef __PAL_HLSL_INCLUDED__
+#define __PAL_HLSL_INCLUDED__
 
-#include "UnityCG.cginc"
+// URP port: requires Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
 uniform int     _PALNumPolygons;
 uniform int     _PALNumVertices;
 uniform float4  _PALPolygonBuffer[1023];
 uniform float4  _PALVertexBuffer[1023];
 uniform float   _PALPhi;
-sampler2D_float _PALSpecularBuffer;
+TEXTURE2D_FLOAT(_PALSpecularBuffer);
+SAMPLER(sampler_PALSpecularBuffer);
 
 #define PAL_POLYGON_DESC(polygonIndex) _PALPolygonBuffer[polygonIndex*8] 
 #define PAL_POLYGON_COLOR(polygonIndex) _PALPolygonBuffer[polygonIndex*8+1]
@@ -313,7 +315,7 @@ float4 PALBufferedSpecularContribution(float3 worldPos, float3 worldNormal, floa
 					localPoint /= ( _PALPhi * polygonCircumcircle.w );
 					float2 specularUVs = polygonSpecularUVs.xy + polygonSpecularUVs.zw * 0.5 + localPoint * ( polygonSpecularUVs.zw * 0.5 );
 
-					float dist = tex2D( _PALSpecularBuffer, specularUVs );
+					float dist = SAMPLE_TEXTURE2D_LOD( _PALSpecularBuffer, sampler_PALSpecularBuffer, specularUVs, 0 ).r;
 
 					float normalizedDist = dist / polygonCircumcircle.w;
 

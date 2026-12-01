@@ -5,23 +5,26 @@ EditorUserSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 4
   m_ConfigSettings:
+    GraphicsSettingsInspector_UserSettings:
+      value: 18134705175a055722080a3115371d4a0d55006876786860616b0471b8b07a68ffab74f9ee2a3a30300cea1a11320d0beb1a0c25f7060f494b4cc80018eb09361fc211cb1f862d19c51d19dcc413d6ade0d8ddfcddf9f4d9d29195fcfde6ebeae6f0a9c9afa6f8c5b89ff7a1aacececac4eba4d7c9d28bda
+      flags: 0
     RecentlyUsedSceneGuid-0:
       value: 56530c0051020c0b5b0a54734170094444151a7874797362282a4464e3b36c60
       flags: 0
     RecentlyUsedSceneGuid-1:
-      value: 5b55005550005a5e555c547343710d44424f1c2e7e2d236974784f64bbe26260
+      value: 50010d0557540c0c545a087642755a444516402c7a7177612e2d4e65b5e3663a
       flags: 0
     RecentlyUsedSceneGuid-2:
-      value: 530303055d015c035d085b2641745a4446161972787a2732782a4935b2b8676a
+      value: 55090552560c5c5a580c5d7647200a44414f1b737d7a71682b7d1e31bae63568
       flags: 0
     RecentlyUsedSceneGuid-3:
       value: 0603045057065e5e5d0b542342740f44104f4c73747e203229794c6ab5b96d68
       flags: 0
     RecentlyUsedSceneGuid-4:
-      value: 55090552560c5c5a580c5d7647200a44414f1b737d7a71682b7d1e31bae63568
+      value: 5b55005550005a5e555c547343710d44424f1c2e7e2d236974784f64bbe26260
       flags: 0
     RecentlyUsedSceneGuid-5:
-      value: 50010d0557540c0c545a087642755a444516402c7a7177612e2d4e65b5e3663a
+      value: 530303055d015c035d085b2641745a4446161972787a2732782a4935b2b8676a
       flags: 0
     vcSharedLogLevel:
       value: 0d5e400f0650

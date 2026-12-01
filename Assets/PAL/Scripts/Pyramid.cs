@@ -59,14 +59,33 @@ public class Pyramid : MonoBehaviour
 	private RenderTexture _rtScalar;
 	private RenderTexture _rtGrad;
 
-	void OnPostRender()
-	{
-		Material quadMaterial = QuadFilter.GetComponent<Renderer>().sharedMaterial;
-		quadMaterial.SetTexture("_MainTex", null);
-		
-		Shader shader = Resources.Load<Shader>("Shaders/Pyramid");
+	private Material _material;
 
-		Material material = new Material(shader);
+	// URP has no OnPostRender: the debug texture is rebuilt with Graphics.Blit outside camera rendering
+	void Update()
+	{
+		UpdateGradientTexture();
+	}
+
+	void OnDestroy()
+	{
+		if (_material) DestroyImmediate(_material);
+		if (_rtScalar) RenderTexture.ReleaseTemporary(_rtScalar);
+		if (_rtGrad) RenderTexture.ReleaseTemporary(_rtGrad);
+	}
+
+	void UpdateGradientTexture()
+	{
+		if (!QuadFilter || !EdgeHandler0 || !EdgeHandler1 || !EdgeHandler2) return;
+
+		Material quadMaterial = QuadFilter.GetComponent<Renderer>().sharedMaterial;
+		quadMaterial.mainTexture = null;
+		
+		if (!_material)
+		{
+			_material = new Material(Resources.Load<Shader>("Shaders/Pyramid")) { hideFlags = HideFlags.HideAndDontSave };
+		}
+		Material material = _material;
 		material.SetVector("_Edge0", EdgeHandler0.transform.position.normalized);
 		material.SetVector("_Edge1", EdgeHandler1.transform.position.normalized);
 		material.SetVector("_Edge2", EdgeHandler2.transform.position.normalized);
@@ -89,7 +108,7 @@ public class Pyramid : MonoBehaviour
 		Graphics.SetRenderTarget(_rtGrad);
 		Graphics.Blit( _rtScalar, _rtGrad, material, 1 );
 		
-		quadMaterial.SetTexture("_MainTex", _rtGrad);
+		quadMaterial.mainTexture = _rtGrad;
 	}
 
 	void OnDrawGizmos() 

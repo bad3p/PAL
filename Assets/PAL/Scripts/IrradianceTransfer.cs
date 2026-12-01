@@ -330,6 +330,8 @@ public partial class IrradianceTransfer : MonoBehaviour
 		SafeReleaseBuffer( _batchVertexBuffer );
 		SafeReleaseBuffer( _batchPolygonBuffer );
 
+		ReleaseReplacementResources();
+
 		for( int i=0; i<_irradiancePolygons.Length; i++ )
 		{
 			if( _irradiancePolygons[i] != null )

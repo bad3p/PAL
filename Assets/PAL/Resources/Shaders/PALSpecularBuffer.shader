@@ -1,5 +1,3 @@
-// Upgrade NOTE: replaced 'mul(UNITY_MATRIX_MVP,*)' with 'UnityObjectToClipPos(*)'
-
 //
 // POLYGONAL AREA LIGHTS
 // The MIT License (MIT)
@@ -30,31 +28,27 @@ Shader "Hidden/PALSpecularBuffer"
 		_PolygonIndex ( "PolygonIndex", int ) = 0
 		_UVOriginAndSize ("UVOriginAndSize", Vector ) = (0,0,1,1)
 	}
-	
+
 	SubShader 
 	{
-		Tags { "Queue"="Geometry" "RenderType"="Opaque" }
+		Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" "RenderType"="Opaque" }
 		LOD 100
 		ZTest Always
 		Cull Off
 		ZWrite Off
-		Fog { Mode off }
 		
 		Pass
 		{
 			Name "DX"
-			Tags { "LightMode"="ForwardBase" }
 			Blend One One
     		
-			CGPROGRAM
+			HLSLPROGRAM
 			#pragma target 3.0
 			#pragma vertex vert
 			#pragma fragment frag
-			#pragma fragmentoption ARB_precision_hint_fastest
-			#pragma exclude_renderers d3d11_9x glcore gles gles3 
+			#pragma exclude_renderers glcore gles3
 
-			#include "UnityCG.cginc"
-			#include "PAL.cginc"
+			#include "PAL.hlsl"
 
 			int    _PolygonIndex;
 			float4 _UVOriginAndSize;
@@ -71,10 +65,11 @@ Shader "Hidden/PALSpecularBuffer"
 				float2 uv  : TEXCOORD0;
 			};
 
+			// drawn with Graphics.Blit, which sets up the ortho matrices
 			v2f vert (appdata v) 
 			{
 				v2f o;
-				o.pos = UnityObjectToClipPos( v.vertex );
+				o.pos = TransformObjectToHClip( v.vertex.xyz );
 				o.uv = v.texcoord;
 				return o;
 			}
@@ -154,35 +149,30 @@ Shader "Hidden/PALSpecularBuffer"
 					return minDistance;
 				}
 			}
-			ENDCG
+			ENDHLSL
 		}
 	}
 
 	SubShader 
 	{
-		Tags { "Queue"="Geometry" "RenderType"="Opaque" }
+		Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" "RenderType"="Opaque" }
 		LOD 100
 		ZTest Always
 		Cull Off
 		ZWrite Off
-		Fog { Mode off }
 		
 		Pass
 		{
 			Name "GL"
-			Tags { "LightMode"="ForwardBase" }
 			Blend One One
     		
-			CGPROGRAM
+			HLSLPROGRAM
 			#pragma target 3.0
 			#pragma vertex vert
 			#pragma fragment frag
-			#pragma fragmentoption ARB_precision_hint_fastest
-			#pragma only_renderers glcore gles gles3 
-			#pragma extension GL_EXT_gpu_shader4
+			#pragma only_renderers glcore gles3
 
-			#include "UnityCG.cginc"
-			#include "PALGL.cginc"
+			#include "PALGL.hlsl"
 
 			int    _PolygonIndex;
 			float4 _UVOriginAndSize;
@@ -199,10 +189,11 @@ Shader "Hidden/PALSpecularBuffer"
 				float2 uv  : TEXCOORD0;
 			};
 
+			// drawn with Graphics.Blit, which sets up the ortho matrices
 			v2f vert (appdata v) 
 			{
 				v2f o;
-				o.pos = UnityObjectToClipPos( v.vertex );
+				o.pos = TransformObjectToHClip( v.vertex.xyz );
 				o.uv = v.texcoord;
 				return o;
 			}
@@ -286,7 +277,7 @@ Shader "Hidden/PALSpecularBuffer"
 					return minDistance;
 				}
 			}
-			ENDCG
+			ENDHLSL
 		}
 	}
 }

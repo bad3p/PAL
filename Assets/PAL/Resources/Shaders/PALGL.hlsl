@@ -21,10 +21,11 @@
 // SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //
 
-#ifndef __PAL_GL_CGINC_INCLUDED__
-#define __PAL_GL_CGINC_INCLUDED__
+#ifndef __PAL_GL_HLSL_INCLUDED__
+#define __PAL_GL_HLSL_INCLUDED__
 
-#include "UnityCG.cginc"
+// URP port: requires Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
 uniform int     _PALNumPolygons;
 uniform int     _PALNumVertices;
@@ -38,7 +39,8 @@ uniform float4  _PALPolygonCircumcircle[66];
 uniform float4  _PALPolygonSpecularUV[66];
 uniform float4  _PALVertexBuffer[99];
 uniform float   _PALPhi;
-sampler2D_float _PALSpecularBuffer;
+TEXTURE2D_FLOAT(_PALSpecularBuffer);
+SAMPLER(sampler_PALSpecularBuffer);
 
 float PALLocalOcclusion(float4 polygonCircumcircle, float4 fragmentPlane)
 {
@@ -322,7 +324,7 @@ float4 PALBufferedSpecularContribution(float3 worldPos, float3 worldNormal, floa
 					float2 localPoint = float2( dot( polygonTangent, intersectionOffset ), dot( polygonBitangent, intersectionOffset ) );
 					localPoint *= 1.0 / ( _PALPhi * polygonCircumcircle.w );
 					float2 specularUVs = polygonSpecularUVs.xy + polygonSpecularUVs.zw * 0.5 + localPoint * ( polygonSpecularUVs.zw * 0.5 );
-					float dist = tex2D( _PALSpecularBuffer, specularUVs );
+					float dist = SAMPLE_TEXTURE2D_LOD( _PALSpecularBuffer, sampler_PALSpecularBuffer, specularUVs, 0 ).r;
 					float normalizedDist = dist / polygonCircumcircle.w;
 
 					float fadeFactor0 = saturate( polygonCircumcircle.w / distance( intersectionPoint, worldPos ) );
