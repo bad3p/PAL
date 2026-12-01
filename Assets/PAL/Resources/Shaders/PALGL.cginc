@@ -54,6 +54,67 @@ float3 PALPolygonVertex(int index, float3 polygonCircumcenter, float3 polygonTan
 	return polygonCircumcenter + polygonTangent * planarVertexCoords.x + polygonBitangent * planarVertexCoords.y;
 }
 
+// Projection axis for a polygon seen from worldPos: unit n such that the polygon's vertex directions v_i,
+// projected onto the plane dot(n,x) = 1 (p_i = v_i / dot(n,v_i)), have their centroid exactly on the axis n.
+// For a triangle this is the normal of the plane through p0,p1,p2 that passes through the triangle's centroid.
+// Solved by damped Newton on the strictly convex F(m) = 0.5|m|^2 - N*sum(ln dot(v_i,m)), whose minimum is m = N*n.
+// initialDir is used as the starting guess if dot(initialDir, v_i) > 0 for all vertices, otherwise fallbackDir
+// (-polygonNormal, which always satisfies it for a fragment in front of the polygon).
+float3 PALProjectionBasisZ(float3 worldPos, int firstVertexIndex, int lastVertexIndex, float3 polygonCircumcenter, float3 polygonTangent, float3 polygonBitangent, float3 initialDir, float3 fallbackDir)
+{
+	float numVertices = (float)( lastVertexIndex - firstVertexIndex );
+
+	float minDot = 1;
+	for( int k=firstVertexIndex; k<lastVertexIndex; k++ )
+	{
+		minDot = min( minDot, dot( normalize( PALPolygonVertex( k, polygonCircumcenter, polygonTangent, polygonBitangent ) - worldPos ), initialDir ) );
+	}
+	float3 m = ( minDot > 1e-3 ? initialDir : fallbackDir ) * numVertices;
+
+	for( int iteration=0; iteration<12; iteration++ )
+	{
+		// gradient g = m - N*sum(v/x) and Hessian H = I + N*sum(v*vT/x^2), x = dot(v,m)
+		float3 sum = 0;
+		float3 h0 = float3( 1, 0, 0 );
+		float3 h1 = float3( 0, 1, 0 );
+		float3 h2 = float3( 0, 0, 1 );
+		for( int j=firstVertexIndex; j<lastVertexIndex; j++ )
+		{
+			float3 v = normalize( PALPolygonVertex( j, polygonCircumcenter, polygonTangent, polygonBitangent ) - worldPos );
+			float invX = 1.0 / dot( v, m );
+			sum += v * invX;
+			float3 w = v * ( numVertices * invX * invX );
+			h0 += w * v.x;
+			h1 += w * v.y;
+			h2 += w * v.z;
+		}
+		float3 g = m - numVertices * sum;
+		if( dot( g, g ) < 1e-10 * numVertices * numVertices )
+		{
+			break;
+		}
+
+		// solve H d = g (H symmetric, Cramer's rule)
+		float3 x12 = cross( h1, h2 );
+		float3 d = float3( dot( g, x12 ), dot( g, cross( h2, h0 ) ), dot( g, cross( h0, h1 ) ) ) / dot( h0, x12 );
+
+		// damped step: never move more than halfway to dot(v_i, m) = 0
+		float s = 1;
+		for( int l=firstVertexIndex; l<lastVertexIndex; l++ )
+		{
+			float3 v = normalize( PALPolygonVertex( l, polygonCircumcenter, polygonTangent, polygonBitangent ) - worldPos );
+			float vd = dot( v, d );
+			if( vd > 0 )
+			{
+				s = min( s, 0.5 * dot( v, m ) / vd );
+			}
+		}
+		m -= s * d;
+	}
+
+	return normalize( m );
+}
+
 float4 PALDiffuseContribution(float3 worldPos, float3 worldNormal)
 {
 	float4 fragmentPlane = float4( worldNormal, -dot( worldNormal, worldPos ) );
@@ -94,11 +155,13 @@ float4 PALDiffuseContribution(float3 worldPos, float3 worldNormal)
 			pointOnPolygon = weightedPointOnPolygon;
 		#endif
 
-		float3 projectionBasisZ = normalize( pointOnPolygon - worldPos );
-		float sideCondition = dot( projectionBasisZ, polygonNormal );
+		float3 pointOnPolygonDir = normalize( pointOnPolygon - worldPos );
+		float sideCondition = dot( pointOnPolygonDir, polygonNormal );
 		float normalCondition = dot( worldNormal, polygonNormal );
 		if( sideCondition < 0 && normalCondition < 0.9999 )
 		{
+			float3 projectionBasisZ = PALProjectionBasisZ( worldPos, firstVertexIndex, lastVertexIndex, polygonCircumcircle.xyz, polygonTangent.xyz, polygonBitangent.xyz, pointOnPolygonDir, -polygonNormal.xyz );
+
 			float3 projectionBasisY = float3( projectionBasisZ.y, projectionBasisZ.z, -projectionBasisZ.x );
 			float3 projectionBasisX = normalize( cross( projectionBasisY, projectionBasisZ ) );
 			projectionBasisY = normalize( cross( projectionBasisZ, projectionBasisX ) );
@@ -175,11 +238,13 @@ float PALDiffuseIntensity(float3 worldPos, float3 worldNormal)
 			pointOnPolygon = weightedPointOnPolygon;
 		#endif
 
-		float3 projectionBasisZ = normalize( pointOnPolygon - worldPos );
-		float sideCondition = dot( projectionBasisZ, polygonNormal );
+		float3 pointOnPolygonDir = normalize( pointOnPolygon - worldPos );
+		float sideCondition = dot( pointOnPolygonDir, polygonNormal );
 		float normalCondition = dot( worldNormal, polygonNormal );
 		if( sideCondition < 0 && normalCondition < 0.9999 )
 		{
+			float3 projectionBasisZ = PALProjectionBasisZ( worldPos, firstVertexIndex, lastVertexIndex, polygonCircumcircle.xyz, polygonTangent.xyz, polygonBitangent.xyz, pointOnPolygonDir, -polygonNormal.xyz );
+
 			float3 projectionBasisY = float3( projectionBasisZ.y, projectionBasisZ.z, -projectionBasisZ.x );
 			float3 projectionBasisX = normalize( cross( projectionBasisY, projectionBasisZ ) );
 			projectionBasisY = normalize( cross( projectionBasisZ, projectionBasisX ) );

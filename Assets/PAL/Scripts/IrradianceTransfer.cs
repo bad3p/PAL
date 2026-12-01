@@ -352,6 +352,7 @@ public partial class IrradianceTransfer : MonoBehaviour
 		offscreenCameraObject.transform.Rotate( Vector3.Cross( offscreenCameraObject.transform.forward, _meshAreaLight.PolygonNormal ), angle, Space.World );
 
 		_offscreenCamera = offscreenCameraObject.AddComponent<Camera>();
+		_offscreenCamera.renderingPath = RenderingPath.Forward;
 
 		_albedoBufferShader = Shader.Find( "PAL/Opaque" );
 		_depthBufferShader = Shader.Find( "Hidden/PALDepthBuffer" );
