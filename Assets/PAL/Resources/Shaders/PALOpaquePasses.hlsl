@@ -20,6 +20,7 @@ TEXTURE2D(_NormalMap);  SAMPLER(sampler_NormalMap);
 CBUFFER_START(UnityPerMaterial)
 	float4 _MainTex_ST;
 	float  _PhongExponent;
+	float  _SpecularScale;
 CBUFFER_END
 
 struct PALOpaqueAttributes
@@ -86,7 +87,10 @@ float4 PALOpaqueForwardFrag(PALOpaqueVaryings i) : SV_Target
 		#if defined(_PAL_SPECULAR)
 			float3 worldViewDir = GetWorldSpaceViewDir( i.positionWS );
 			float3 worldRefl = reflect( worldViewDir, worldNormal );
-			result.xyz += PALBufferedSpecularContribution( i.positionWS, worldNormal, worldViewDir, worldRefl, _PhongExponent ).xyz;
+			// Schlick Fresnel: _SpecularScale is the reflectance at normal incidence (1 = original behaviour)
+			float NoV = saturate( dot( worldNormal, GetWorldSpaceNormalizeViewDir( i.positionWS ) ) );
+			float fresnel = _SpecularScale + ( 1.0 - _SpecularScale ) * pow( 1.0 - NoV, 5.0 );
+			result.xyz += fresnel * PALBufferedSpecularContribution( i.positionWS, worldNormal, worldViewDir, worldRefl, _PhongExponent ).xyz;
 		#endif
 
 		result.xyz = MixFog( result.xyz, i.fogFactor );

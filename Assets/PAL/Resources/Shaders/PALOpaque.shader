@@ -28,6 +28,8 @@ Shader "PAL/Opaque"
 		[MainTexture] _MainTex ("Base (RGB)", 2D) = "white" {}
 		[Toggle(_PAL_SPECULAR)] _Specular ("Specular", float) = 0
 		_PhongExponent ("Phong Exponent", Range(1.0, 100.0)) = 2.0
+		// specular reflectance at normal incidence (Schlick Fresnel F0): 1 keeps the original full-strength reflections, ~0.04 is a dielectric
+		_SpecularScale ("Specular Scale (F0)", Range(0.0, 1.0)) = 1.0
 		[Toggle(_PAL_BUMPY)] _Bumpiness ("Bumpiness", float) = 0
 		[Normal] _NormalMap ("Normal map", 2D) = "bump" {}
 	}
