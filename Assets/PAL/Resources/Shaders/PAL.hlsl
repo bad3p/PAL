@@ -111,6 +111,32 @@ float3 PALProjectionBasisZ(float3 worldPos, int firstVertexIndex, int lastVertex
 	return normalize( m );
 }
 
+// Distance range (from worldPos to pointOnPolygon, in units of the polygon circumradius) over which the projection axis
+// is blended from the exact PALProjectionBasisZ solution (closer than START) to plain pointOnPolygonDir (END and beyond).
+// At END and beyond the Newton solve is skipped entirely.
+#ifndef PAL_PROJECTION_BLEND_START
+	#define PAL_PROJECTION_BLEND_START 1.0
+#endif
+#ifndef PAL_PROJECTION_BLEND_END
+	#define PAL_PROJECTION_BLEND_END 2.0
+#endif
+
+float3 PALBlendedProjectionBasisZ(float3 worldPos, float3 pointOnPolygon, float3 pointOnPolygonDir, float polygonCircumradius, int firstVertexIndex, int lastVertexIndex, float3 fallbackDir)
+{
+	float pointOnPolygonDist = distance( pointOnPolygon, worldPos );
+	float blendStart = PAL_PROJECTION_BLEND_START * polygonCircumradius;
+	float blendEnd = PAL_PROJECTION_BLEND_END * polygonCircumradius;
+
+	if( pointOnPolygonDist >= blendEnd )
+	{
+		return pointOnPolygonDir;
+	}
+
+	float3 exactDir = PALProjectionBasisZ( worldPos, firstVertexIndex, lastVertexIndex, pointOnPolygonDir, fallbackDir );
+	float blendFactor = saturate( ( pointOnPolygonDist - blendStart ) / ( blendEnd - blendStart ) );
+	return normalize( lerp( exactDir, pointOnPolygonDir, blendFactor ) );
+}
+
 float4 PALDiffuseContribution(float3 worldPos, float3 worldNormal)
 {
 	float4 fragmentPlane = float4( worldNormal, -dot( worldNormal, worldPos ) );
@@ -154,7 +180,7 @@ float4 PALDiffuseContribution(float3 worldPos, float3 worldNormal)
 		float normalCondition = dot( worldNormal, polygonNormal );
 		if( sideCondition < 0 && normalCondition < 0.9999 )
 		{
-			float3 projectionBasisZ = PALProjectionBasisZ( worldPos, firstVertexIndex, lastVertexIndex, pointOnPolygonDir, -polygonNormal.xyz );
+			float3 projectionBasisZ = PALBlendedProjectionBasisZ( worldPos, pointOnPolygon, pointOnPolygonDir, polygonCircumradius, firstVertexIndex, lastVertexIndex, -polygonNormal.xyz );
 
 			float3 projectionBasisY = float3( projectionBasisZ.y, projectionBasisZ.z, -projectionBasisZ.x );
 			float3 projectionBasisX = normalize( cross( projectionBasisY, projectionBasisZ ) );
@@ -235,7 +261,7 @@ float PALDiffuseIntensity(float3 worldPos, float3 worldNormal)
 		float normalCondition = dot( worldNormal, polygonNormal );
 		if( sideCondition < 0 && normalCondition < 0.9999 )
 		{
-			float3 projectionBasisZ = PALProjectionBasisZ( worldPos, firstVertexIndex, lastVertexIndex, pointOnPolygonDir, -polygonNormal.xyz );
+			float3 projectionBasisZ = PALBlendedProjectionBasisZ( worldPos, pointOnPolygon, pointOnPolygonDir, polygonCircumradius, firstVertexIndex, lastVertexIndex, -polygonNormal.xyz );
 
 			float3 projectionBasisY = float3( projectionBasisZ.y, projectionBasisZ.z, -projectionBasisZ.x );
 			float3 projectionBasisX = normalize( cross( projectionBasisY, projectionBasisZ ) );
