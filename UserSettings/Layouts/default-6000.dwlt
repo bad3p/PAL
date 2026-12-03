@@ -19,7 +19,7 @@ MonoBehaviour:
     width: 2752
     height: 1060.8
   m_ShowMode: 4
-  m_Title: Inspector
+  m_Title: Project
   m_RootView: {fileID: 2}
   m_MinSize: {x: 875, y: 382}
   m_MaxSize: {x: 10000, y: 10000}
@@ -118,7 +118,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 112}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 1
-  controlID: 503
+  controlID: 823
   draggingID: 0
 --- !u!114 &6
 MonoBehaviour:
@@ -144,7 +144,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 112}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 504
+  controlID: 824
   draggingID: 0
 --- !u!114 &7
 MonoBehaviour:
@@ -170,7 +170,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 112}
   m_MaxSize: {x: 16192, y: 16192}
   vertical: 1
-  controlID: 485
+  controlID: 805
   draggingID: 0
 --- !u!114 &8
 MonoBehaviour:
@@ -196,7 +196,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 56}
   m_MaxSize: {x: 16192, y: 8096}
   vertical: 0
-  controlID: 486
+  controlID: 806
   draggingID: 0
 --- !u!114 &9
 MonoBehaviour:
@@ -795,15 +795,14 @@ MonoBehaviour:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
       m_SelectedIDs:
-      - m_Data: 48810
+      - m_Data: 46756
       m_LastClickedID:
-        m_Data: 48810
+        m_Data: 46756
       m_ExpandedIDs:
-      - m_Data: -5128
-      - m_Data: -2814
+      - m_Data: -2852
       - m_Data: -1306
-      - m_Data: 46844
-      - m_Data: 48798
+      - m_Data: 45478
+      - m_Data: 47678
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -1515,9 +1514,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: -31.704035, y: 62.244743, z: 43.03518}
+    m_Target: {x: -12.836085, y: 1.1344137, z: -27.322527}
     speed: 2
-    m_Value: {x: -31.704035, y: 62.244743, z: 43.03518}
+    m_Value: {x: -12.836085, y: 1.1344137, z: -27.322527}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1563,13 +1562,13 @@ MonoBehaviour:
     m_GridAxis: 1
     m_gridOpacity: 0.5
   m_Rotation:
-    m_Target: {x: -0.048050962, y: -0.85973734, z: 0.08229479, w: -0.5024123}
+    m_Target: {x: -0.06381356, y: 0.108455546, z: -0.0069109197, w: -0.99235785}
     speed: 2
-    m_Value: {x: -0.047530714, y: -0.85895383, z: 0.08117944, w: -0.503338}
+    m_Value: {x: -0.06381356, y: 0.10845555, z: -0.0069109197, w: -0.99235785}
   m_Size:
-    m_Target: 7.293699
+    m_Target: 12.124355
     speed: 2
-    m_Value: 7.2780232
+    m_Value: 12.124355
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -2847,9 +2846,9 @@ MonoBehaviour:
   m_FolderTreeState:
     scrollPos: {x: 0, y: 51.599976}
     m_SelectedIDs:
-    - m_Data: 46218
+    - m_Data: 46194
     m_LastClickedID:
-      m_Data: 46218
+      m_Data: 46194
     m_ExpandedIDs:
     - m_Data: 0
     - m_Data: 46052
@@ -2919,9 +2918,9 @@ MonoBehaviour:
       m_ResourceFile: 
   m_ListAreaState:
     m_SelectedInstanceIDs:
-    - m_Data: 48810
-    m_LastClickedInstanceID: 48810
-    m_HadKeyboardFocusLastEvent: 1
+    - m_Data: 46756
+    m_LastClickedInstanceID: 46756
+    m_HadKeyboardFocusLastEvent: 0
     m_ExpandedInstanceIDs:
     - m_Data: 121722
     - m_Data: 242104
