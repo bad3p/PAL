@@ -81,15 +81,23 @@ float4 PALOpaqueForwardFrag(PALOpaqueVaryings i) : SV_Target
 			float3 worldNormal = normalize( i.normalWS );
 		#endif
 
+		float3 areaLightDiffuse = PALDiffuseContribution( i.positionWS, worldNormal ).xyz;
+
+		#if defined(_PAL_SPECULAR)
+			// Schlick Fresnel: _SpecularScale is the reflectance at normal incidence (F0)
+			float NoV = saturate( dot( worldNormal, GetWorldSpaceNormalizeViewDir( i.positionWS ) ) );
+			float fresnel = _SpecularScale + ( 1.0 - _SpecularScale ) * pow( 1.0 - NoV, 5.0 );
+			// energy conservation: the part of the area lights' energy reflected specularly is not diffused.
+			// Ambient is left alone, since there are no environment reflections to carry its reflected part.
+			areaLightDiffuse *= 1.0 - fresnel;
+		#endif
+
 		// ambient (spherical harmonics, i.e. RenderSettings ambient) + polygonal area lights
-		result.xyz *= ( SampleSH( worldNormal ) + PALDiffuseContribution( i.positionWS, worldNormal ).xyz );
+		result.xyz *= ( SampleSH( worldNormal ) + areaLightDiffuse );
 
 		#if defined(_PAL_SPECULAR)
 			float3 worldViewDir = GetWorldSpaceViewDir( i.positionWS );
 			float3 worldRefl = reflect( worldViewDir, worldNormal );
-			// Schlick Fresnel: _SpecularScale is the reflectance at normal incidence (1 = original behaviour)
-			float NoV = saturate( dot( worldNormal, GetWorldSpaceNormalizeViewDir( i.positionWS ) ) );
-			float fresnel = _SpecularScale + ( 1.0 - _SpecularScale ) * pow( 1.0 - NoV, 5.0 );
 			result.xyz += fresnel * PALBufferedSpecularContribution( i.positionWS, worldNormal, worldViewDir, worldRefl, _PhongExponent ).xyz;
 		#endif
 

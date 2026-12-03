@@ -137,6 +137,16 @@ float3 PALBlendedProjectionBasisZ(float3 worldPos, float3 pointOnPolygon, float3
 	return normalize( lerp( exactDir, pointOnPolygonDir, blendFactor ) );
 }
 
+// Energy-conserving replacement for the polygon's projected area on the z = 1 plane. The polygon is treated as a disc
+// of the same area centred on the projection axis, i.e. a spherical cap of half-angle alpha with tan^2(alpha) = area / PI,
+// and the result is that cap's cosine-weighted solid angle about the axis, PI * sin^2(alpha): ~area for small or distant
+// lights, never more than PI (the most a hemisphere of unit radiance can deliver), instead of growing without bound.
+float PALBoundedProjectedArea(float projectedArea)
+{
+	projectedArea = max( projectedArea, 0 );
+	return projectedArea / ( 1 + projectedArea * ( 1 / PI ) );
+}
+
 float4 PALDiffuseContribution(float3 worldPos, float3 worldNormal)
 {
 	float4 fragmentPlane = float4( worldNormal, -dot( worldNormal, worldPos ) );
@@ -211,7 +221,7 @@ float4 PALDiffuseContribution(float3 worldPos, float3 worldNormal)
 			float3 v1 = vLoop;
 			polygonArea += v0.x*v1.y - v1.x*v0.y;
 
-			diffuseColor += -0.5 * polygonArea * intensity * PALLocalOcclusion( polygonCircumcircle, fragmentPlane ) * polygonColor;
+			diffuseColor += PALBoundedProjectedArea( -0.5 * polygonArea ) * intensity * PALLocalOcclusion( polygonCircumcircle, fragmentPlane ) * polygonColor;
 		}
 	}
 
@@ -287,7 +297,7 @@ float PALDiffuseIntensity(float3 worldPos, float3 worldNormal)
 				v0 = v1; 
 			}
 
-			result += -0.5 * polygonArea * intensity * PALLocalOcclusion( polygonCircumcircle, fragmentPlane );
+			result += PALBoundedProjectedArea( -0.5 * polygonArea ) * intensity * PALLocalOcclusion( polygonCircumcircle, fragmentPlane );
 		}
 	}
 
@@ -301,6 +311,28 @@ float3 RayPlaneIntersection(float4 plane, float3 pointOnPlane, float3 rayOrigin,
 	return rayOrigin + rayDirection * s;
 }
 
+// (phi^a - 1) / a, the integral of x^(a-1) over [1, phi]; series near a = 0, where it tends to log(phi), to avoid 0/0
+float PALPowerIntegral(float a, float logPhi)
+{
+	float aLogPhi = a * logPhi;
+	return abs( aLogPhi ) > 1e-2 ? ( exp( aLogPhi ) - 1 ) / a : logPhi * ( 1 + aLogPhi * ( 0.5 + aLogPhi * ( 1.0 / 6.0 ) ) );
+}
+
+// Energy normalization of the buffered specular lobe 1/(1 + t/R)^n, t being the distance outside the polygon.
+// The polygon is treated as its circumcircle disc and the fadeFactor1 falloff out to _PALPhi*R is included; the lobe
+// is scaled so that its total over the light plane equals that of the sharp (n -> infinity) reflection, so lower
+// exponents spread the same energy wider instead of adding a halo on top of a full-strength core.
+// With x = distance from the centre in units of R: sharp = integral of 2x(1 - x/phi) over [0, 1],
+// halo = integral of 2x^(1-n)(1 - x/phi) over [1, phi] (both divided by PI).
+float PALSpecularNormalization(float phongExponent)
+{
+	float phi = _PALPhi;
+	float logPhi = log( phi );
+	float sharp = 1 - 2 / ( 3 * phi );
+	float halo = 2 * ( PALPowerIntegral( 2 - phongExponent, logPhi ) - PALPowerIntegral( 3 - phongExponent, logPhi ) / phi );
+	return sharp / ( sharp + halo );
+}
+
 float4 PALBufferedSpecularContribution(float3 worldPos, float3 worldNormal, float3 worldView, float3 worldRefl, float phongExponent)
 {
 	int numPolygons = _PALNumPolygons;
@@ -311,7 +343,9 @@ float4 PALBufferedSpecularContribution(float3 worldPos, float3 worldNormal, floa
     float fragmentOffset = abs(eyeToFragmentDir.x);
     float specularIntensity = 1 - fragmentOffset;
 
-	float4 specularColor = 0; 
+	float specularNormalization = PALSpecularNormalization( phongExponent );
+
+	float4 specularColor = 0;
 
 	for( int i=0; i<numPolygons; i++ )
 	{
@@ -349,7 +383,7 @@ float4 PALBufferedSpecularContribution(float3 worldPos, float3 worldNormal, floa
 					float fadeFactor1 = 1 - intersectionDist / ( _PALPhi * polygonCircumcircle.w );
 					float fadeFactor = fadeFactor0 * fadeFactor1 * specularIntensity;
 
-					specularColor += polygonColor * intensity * fadeFactor * 1.0 / pow( ( normalizedDist + 1 ), phongExponent );
+					specularColor += polygonColor * intensity * fadeFactor * specularNormalization / pow( ( normalizedDist + 1 ), phongExponent );
 				}
 			}
         }
