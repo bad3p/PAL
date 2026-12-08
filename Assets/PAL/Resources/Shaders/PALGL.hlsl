@@ -26,6 +26,7 @@
 
 // URP port: requires Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "PALSpecularOcclusion.hlsl"
 
 uniform int     _PALNumPolygons;
 uniform int     _PALNumVertices;
@@ -391,7 +392,15 @@ float4 PALBufferedSpecularContribution(float3 worldPos, float3 worldNormal, floa
 					float fadeFactor1 = 1 - intersectionDist / ( _PALPhi * polygonCircumcircle.w );
 					float fadeFactor = fadeFactor0 * fadeFactor1 * specularIntensity;
 
-					specularColor += polygonColor * intensity * fadeFactor * specularNormalization / pow( ( normalizedDist + 1 ), phongExponent );
+					float4 polygonSpecular = polygonColor * intensity * fadeFactor * specularNormalization / pow( ( normalizedDist + 1 ), phongExponent );
+
+					// screen-space occlusion of the reflection ray, marched only for a lobe that is not negligible here
+					if( any( polygonSpecular.rgb > 1e-4 ) )
+					{
+						polygonSpecular *= PALSpecularOcclusion( worldPos, worldNormal, intersectionPoint, polygonNormal, polygonCircumcircle.w );
+					}
+
+					specularColor += polygonSpecular;
 				}
 			}
         }

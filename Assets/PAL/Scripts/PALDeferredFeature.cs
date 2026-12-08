@@ -9,6 +9,10 @@
 // Add it to a Universal Renderer that uses the Deferred rendering path; on a Forward renderer it does nothing
 // (PAL/Opaque materials light themselves in their forward pass).
 //
+// On either path it also drives the screen-space specular occlusion (PALSpecularOcclusion.hlsl): it sets the
+// parameters per camera and, while that is on, asks URP for the camera depth texture before the opaques are drawn
+// (on the Forward path that means a depth prepass), so PAL/Opaque and the deferred reflections can march against it.
+//
 
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -20,9 +24,26 @@ public class PALDeferredFeature : ScriptableRendererFeature
 	[Tooltip("Add area light specular reflections (Hidden/PALDeferredReflections).")]
 	public bool Reflections = true;
 
-	PALDeferredPass _pass;
-	Material        _lightingMaterial;
-	Material        _reflectionsMaterial;
+	[Header("Specular Occlusion")]
+	[Tooltip("Mask area light specular where the reflection ray, from the shaded point to the light's plane, passes behind opaque geometry in the camera depth texture. Needs the depth texture before the opaques: on the Forward path this adds a depth prepass.")]
+	public bool SpecularOcclusion = false;
+
+	[Tooltip("Ray march samples per specular polygon and pixel.")]
+	[Range( 1, 32 )]
+	public int SpecularOcclusionSteps = 12;
+
+	[Tooltip("Thickness assumed behind every depth buffer fragment, in world units: the ray is occluded while it runs less than this far behind a fragment, and passes behind it beyond that.")]
+	[Min( 0.0f )]
+	public float SpecularOcclusionThickness = 0.5f;
+
+	[Tooltip("The march stops this far in front of the light's plane, in units of the polygon's circumradius, so the emitter's own geometry does not occlude its light.")]
+	[Range( 0.0f, 1.0f )]
+	public float SpecularOcclusionLightMargin = 0.05f;
+
+	PALDeferredPass           _pass;
+	PALSpecularOcclusionPass  _occlusionPass;
+	Material                  _lightingMaterial;
+	Material                  _reflectionsMaterial;
 
 	public override void Create()
 	{
@@ -31,12 +52,20 @@ public class PALDeferredFeature : ScriptableRendererFeature
 		_lightingMaterial = lightingShader ? CoreUtils.CreateEngineMaterial( lightingShader ) : null;
 		_reflectionsMaterial = reflectionsShader ? CoreUtils.CreateEngineMaterial( reflectionsShader ) : null;
 		_pass = new PALDeferredPass();
+		_occlusionPass = new PALSpecularOcclusionPass();
 	}
 
 	public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
 	{
+		CameraType cameraType = renderingData.cameraData.cameraType;
+		bool supportedCamera = cameraType != CameraType.Preview && cameraType != CameraType.Reflection;
+
+		// enqueued for every camera, so one without occlusion clears the parameters an earlier camera left set
+		_occlusionPass.Setup( SpecularOcclusion && supportedCamera, SpecularOcclusionSteps, SpecularOcclusionThickness, SpecularOcclusionLightMargin );
+		renderer.EnqueuePass( _occlusionPass );
+
 		if( _lightingMaterial == null ) return;
-		if( renderingData.cameraData.cameraType == CameraType.Preview || renderingData.cameraData.cameraType == CameraType.Reflection ) return;
+		if( !supportedCamera ) return;
 
 		_pass.Setup( _lightingMaterial, Reflections ? _reflectionsMaterial : null );
 		renderer.EnqueuePass( _pass );
@@ -48,6 +77,49 @@ public class PALDeferredFeature : ScriptableRendererFeature
 		CoreUtils.Destroy( _reflectionsMaterial );
 		_lightingMaterial = null;
 		_reflectionsMaterial = null;
+	}
+
+	// Sets _PALSpecularOcclusionParams (x = steps, 0 = off; y = thickness; z = light margin; w = jitter frame index).
+	// Scheduled after the prepasses and before the opaques: a depth input requested there makes URP produce
+	// _CameraDepthTexture with the whole opaque scene before PAL/Opaque shades (a depth prepass on the Forward path).
+	class PALSpecularOcclusionPass : ScriptableRenderPass
+	{
+		static readonly int ParamsId = Shader.PropertyToID( "_PALSpecularOcclusionParams" );
+
+		class PassData
+		{
+			internal Vector4 parameters;
+		}
+
+		Vector4 _parameters;
+
+		public PALSpecularOcclusionPass()
+		{
+			renderPassEvent = RenderPassEvent.AfterRenderingPrePasses;
+			profilingSampler = new ProfilingSampler( "PAL Specular Occlusion Setup" );
+		}
+
+		public void Setup(bool enabled, int steps, float thickness, float lightMargin)
+		{
+			_parameters = enabled ? new Vector4( Mathf.Max( steps, 1 ), Mathf.Max( thickness, 0.0f ), Mathf.Max( lightMargin, 0.0f ), Time.frameCount % 64 ) : Vector4.zero;
+			ConfigureInput( enabled ? ScriptableRenderPassInput.Depth : ScriptableRenderPassInput.None );
+		}
+
+		public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
+		{
+			using( var builder = renderGraph.AddUnsafePass<PassData>( "PAL Specular Occlusion Setup", out var passData, profilingSampler ) )
+			{
+				passData.parameters = _parameters;
+
+				builder.AllowPassCulling( false );
+				builder.AllowGlobalStateModification( true );
+
+				builder.SetRenderFunc( (PassData data, UnsafeGraphContext context) =>
+				{
+					context.cmd.SetGlobalVector( ParamsId, data.parameters );
+				} );
+			}
+		}
 	}
 
 	class PALDeferredPass : ScriptableRenderPass

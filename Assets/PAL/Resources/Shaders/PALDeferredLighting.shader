@@ -44,6 +44,8 @@ Shader "Hidden/PALDeferredLighting"
 			#pragma multi_compile _ _PAL_PROJECTION_WEIGHTED
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 
+			// before PAL.hlsl: it declares _CameraDepthTexture, which PALSpecularOcclusion.hlsl then reuses
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl"
 			#include "PAL.hlsl"
 			#include "PALDeferredPass.hlsl"
 			ENDHLSL
@@ -70,6 +72,8 @@ Shader "Hidden/PALDeferredLighting"
 			#pragma multi_compile _ _PAL_PROJECTION_WEIGHTED
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 
+			// before PALGL.hlsl: it declares _CameraDepthTexture, which PALSpecularOcclusion.hlsl then reuses
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl"
 			#include "PALGL.hlsl"
 			#include "PALDeferredPass.hlsl"
 			ENDHLSL

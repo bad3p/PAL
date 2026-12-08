@@ -43,6 +43,8 @@ Shader "Hidden/PALDeferredReflections"
 			#pragma exclude_renderers glcore gles3
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 
+			// before PAL.hlsl: it declares _CameraDepthTexture, which PALSpecularOcclusion.hlsl then reuses
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl"
 			#include "PAL.hlsl"
 			#include "PALDeferredPass.hlsl"
 			ENDHLSL
@@ -68,6 +70,8 @@ Shader "Hidden/PALDeferredReflections"
 			#pragma only_renderers glcore gles3
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 
+			// before PALGL.hlsl: it declares _CameraDepthTexture, which PALSpecularOcclusion.hlsl then reuses
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl"
 			#include "PALGL.hlsl"
 			#include "PALDeferredPass.hlsl"
 			ENDHLSL

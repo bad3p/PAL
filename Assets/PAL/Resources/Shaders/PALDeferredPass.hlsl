@@ -6,7 +6,8 @@
 // URP deferred passes: full-screen triangles drawn by PALDeferredFeature after the
 // deferred lights, adding area light diffuse (PALDeferredLighting) and specular
 // (PALDeferredReflections) to the lit color buffer. Reads the URP GBuffers.
-// Include PAL.hlsl (or PALGL.hlsl) before this file.
+// Include GBufferInput.hlsl, then PAL.hlsl (or PALGL.hlsl), before this file: GBufferInput.hlsl declares
+// _CameraDepthTexture, which PALSpecularOcclusion.hlsl (included by PAL.hlsl) then reuses instead of redeclaring.
 //
 
 #ifndef __PAL_DEFERRED_PASS_HLSL_INCLUDED__
