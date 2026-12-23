@@ -40,22 +40,14 @@ public partial class IrradianceTransfer : MonoBehaviour
 		if( transformChanged )
 		{
 			Shader.EnableKeyword( "_PAL_ALBEDO" );
-			_offscreenCamera.backgroundColor = new Color( 0, 0, 0, 0 );
-			_offscreenCamera.targetTexture = _albedoBuffer;
-			_offscreenCamera.RenderWithShader( _albedoBufferShader, "RenderType" );
+			RenderWithReplacementShader( _albedoBuffer, new Color( 0, 0, 0, 0 ), _albedoBufferShader, "RenderType" );
 			Shader.DisableKeyword( "_PAL_ALBEDO" );
 
-			_offscreenCamera.backgroundColor = new Color( 1, 1, 1, 1 );
-			_offscreenCamera.targetTexture = _depthBuffer;
-			_offscreenCamera.RenderWithShader( _depthBufferShader, "" );
+			RenderWithReplacementShader( _depthBuffer, new Color( 1, 1, 1, 1 ), _depthBufferShader, "" );
 
-			_offscreenCamera.backgroundColor = new Color( 0, 0, 0, 0 );
-			_offscreenCamera.targetTexture = _normalBuffer;
-			_offscreenCamera.RenderWithShader( _normalBufferShader, "" );
+			RenderWithReplacementShader( _normalBuffer, new Color( 0, 0, 0, 0 ), _normalBufferShader, "" );
 
-			_offscreenCamera.backgroundColor = new Color( 0, 0, 0, 0 );
-			_offscreenCamera.targetTexture = _geometryBuffer;
-			_offscreenCamera.RenderWithShader( _geometryBufferShader, "" ); 
+			RenderWithReplacementShader( _geometryBuffer, new Color( 0, 0, 0, 0 ), _geometryBufferShader, "" );
 
 			_mergeBufferMaterial.SetTexture( "_NormalBuffer", _normalBuffer );
 			_mergeBufferMaterial.SetTexture( "_GeometryBuffer", _geometryBuffer );
@@ -63,9 +55,7 @@ public partial class IrradianceTransfer : MonoBehaviour
 			Graphics.Blit( _normalBuffer, _mergeBuffer, _mergeBufferMaterial, 0 );
 
 			Shader.SetGlobalFloat( "_IlluminationScale", IlluminationBufferIntensityScale );
-			_offscreenCamera.backgroundColor = new Color( 0, 0, 0, 0 );
-			_offscreenCamera.targetTexture = _illuminationBuffer;
-			_offscreenCamera.RenderWithShader( _illuminationBufferShader, "" );
+			RenderWithReplacementShader( _illuminationBuffer, new Color( 0, 0, 0, 0 ), _illuminationBufferShader, "" );
 
 			var prevRenderTexture = RenderTexture.active;
 			RenderTexture.active = _albedoBuffer;
@@ -98,9 +88,7 @@ public partial class IrradianceTransfer : MonoBehaviour
 		else if( intensityChanged )
 		{
 			Shader.SetGlobalFloat( "_IlluminationScale", IlluminationBufferIntensityScale );
-			_offscreenCamera.backgroundColor = new Color( 0, 0, 0, 0 );
-			_offscreenCamera.targetTexture = _illuminationBuffer;
-			_offscreenCamera.RenderWithShader( _illuminationBufferShader, "" );
+			RenderWithReplacementShader( _illuminationBuffer, new Color( 0, 0, 0, 0 ), _illuminationBufferShader, "" );
 
 			var prevRenderTexture = RenderTexture.active;
 			RenderTexture.active = _illuminationBuffer;

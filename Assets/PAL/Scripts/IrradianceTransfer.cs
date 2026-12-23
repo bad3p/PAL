@@ -330,6 +330,8 @@ public partial class IrradianceTransfer : MonoBehaviour
 		SafeReleaseBuffer( _batchVertexBuffer );
 		SafeReleaseBuffer( _batchPolygonBuffer );
 
+		ReleaseReplacementResources();
+
 		for( int i=0; i<_irradiancePolygons.Length; i++ )
 		{
 			if( _irradiancePolygons[i] != null )
@@ -352,6 +354,7 @@ public partial class IrradianceTransfer : MonoBehaviour
 		offscreenCameraObject.transform.Rotate( Vector3.Cross( offscreenCameraObject.transform.forward, _meshAreaLight.PolygonNormal ), angle, Space.World );
 
 		_offscreenCamera = offscreenCameraObject.AddComponent<Camera>();
+		_offscreenCamera.renderingPath = RenderingPath.Forward;
 
 		_albedoBufferShader = Shader.Find( "PAL/Opaque" );
 		_depthBufferShader = Shader.Find( "Hidden/PALDepthBuffer" );
