@@ -1,4 +1,12 @@
-# PAL PROJECT
+# POLYGONAL AREA LIGHTS
+
+In CG, the realism of illumination from area lights is due to their naturalness - because most of the natural light sources we observe in everyday life are in fact area lights. Yet in real-time computer graphics, area lights are represented mostly in some sort of pre-calculated form because of their computational expensiveness. 
+The method presented in this work allows us to easily introduce illumination from arbitrary planar polygonal area lights in real-time shading.
+
+![Example](Docs/Images/Shapes_0.png)
+![Example](Docs/Images/Shapes_1.png)
+![Example](Docs/Images/CyberTrainStation_0.png)
+![Example](Docs/Images/CyberTrainStation_1.png)
 
 <video src="PAL.mp4" controls muted loop width="100%">
   <a href="PAL.mp4">Watch the demo video (PAL.mp4)</a>
@@ -7,9 +15,6 @@
 [Demo video (PAL.mp4)](PAL.mp4)
 
 # URP SUPPORT
-
-
-The `urp` branch ports the project from the built-in render pipeline to the Universal Render Pipeline (URP 17.3, Unity 6000.3).
 
 ## Setup
 
@@ -160,14 +165,6 @@ The vertex buffer is shared among all the light sources, so the number of light 
     </tr>
 </table>
 
-# POLYGONAL AREA LIGHTS
 
-In CG, the realism of illumination from area lights is due to their naturalness - because most of the natural light sources we observe in everyday life are in fact area lights. Yet in real-time computer graphics, area lights are represented mostly in some sort of pre-calculated form because of their computational expensiveness. 
-The method presented in this work allows us to easily introduce illumination from arbitrary planar polygonal area lights in real-time shading.
-
-![Example](Docs/Images/Shapes_0.png)
-![Example](Docs/Images/Shapes_1.png)
-![Example](Docs/Images/CyberTrainStation_0.png)
-![Example](Docs/Images/CyberTrainStation_1.png)
 ![Example](Docs/Images/CyberTrainStation_2.png)
 ![Example](Docs/Images/CyberTrainStation_3.png)
