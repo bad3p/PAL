@@ -1,4 +1,3 @@
-
 # PAL PROJECT
 
 <video src="PAL.mp4" controls muted loop width="100%">
@@ -7,7 +6,8 @@
 
 [Demo video (PAL.mp4)](PAL.mp4)
 
-# URP BRANCH
+# URP SUPPORT
+
 
 The `urp` branch ports the project from the built-in render pipeline to the Universal Render Pipeline (URP 17.3, Unity 6000.3).
 
