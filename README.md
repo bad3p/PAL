@@ -7,6 +7,8 @@ The method presented in this work allows us to easily introduce illumination fro
 ![Example](Docs/Images/Shapes_1.png)
 ![Example](Docs/Images/CyberTrainStation_0.png)
 ![Example](Docs/Images/CyberTrainStation_1.png)
+![Example](Docs/Images/CyberTrainStation_2.png)
+![Example](Docs/Images/CyberTrainStation_3.png)
 
 <video src="PAL.mp4" controls muted loop width="100%">
   <a href="PAL.mp4">Watch the demo video (PAL.mp4)</a>
